@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import SectionArchive from '@components/SectionArchive.astro';
+
+const all = await getCollection('articles');
+const articles = all.filter((a) => a.data.topic === '价格与优惠');
+---
+
+<SectionArchive
+  title="机场套餐价格与优惠分析"
+  seoTitle="机场套餐价格、月付年付对比与优惠码指南｜2026–2027 机场推荐"
+  description="系统拆解机场套餐定价结构、月付/季付/年付风险、倍率折算与优惠码使用注意事项。"
+  eyebrow="PRICING & DISCOUNTS"
+  canonicalPath="/discounts/"
+  sectionName="套餐与优惠"
+  articles={articles}
+/>

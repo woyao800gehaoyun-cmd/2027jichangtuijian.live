@@ -1,0 +1,133 @@
+---
+import { ALL_12_SECTIONS, SITE } from '@data/site';
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">{SITE.name}</div>
+        <p class="footer-desc">
+          面向中文用户的独立网络服务研究与资料整理平台。我们坚持“事实可核查、缺项标待核实、商业披露透明”的编辑原则，提供年度机场排行榜、品牌数据库、套餐成本工具与网络技术知识。
+        </p>
+        <p class="footer-meta">
+          最近内容核查：{SITE.lastUpdated} · 域名：2027jichangtuijian.live
+        </p>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">全站栏目</h3>
+        <ul class="footer-links two-col">
+          {ALL_12_SECTIONS.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">编辑规范与订阅</h3>
+        <ul class="footer-links">
+          <li><a href="/about/">关于本站与评测标准</a></li>
+          <li><a href="/about/#disclosure">商业披露与免责声明</a></li>
+          <li><a href="/privacy/">隐私政策</a></li>
+          <li><a href="/search/">全站搜索</a></li>
+          <li><a href="/sitemap-index.xml">XML Sitemap</a></li>
+          <li><a href="/rss.xml">RSS 订阅源</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>
+        © 2026–2027 {SITE.name}. 本站为独立信息整理与评测出版物，不代表任何服务商官方立场，亦不承诺任何搜索引擎排名。所有未获一手核验的数据均标注为「待核实」。
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background-color: var(--color-midnight);
+    color: rgba(244, 241, 233, 0.82);
+    padding: 64px 0 36px;
+    margin-top: 72px;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1.2fr 0.9fr;
+    gap: 44px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid rgba(244, 241, 233, 0.14);
+  }
+
+  .footer-logo {
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--color-paper);
+    margin-bottom: 14px;
+  }
+
+  .footer-desc {
+    font-size: 0.9rem;
+    line-height: 1.75;
+    color: rgba(244, 241, 233, 0.72);
+    margin-bottom: 14px;
+  }
+
+  .footer-meta {
+    font-size: 0.8rem;
+    color: var(--color-gold);
+    margin: 0;
+  }
+
+  .footer-heading {
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+    margin-bottom: 16px;
+  }
+
+  .footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 9px;
+  }
+
+  .footer-links.two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 18px;
+  }
+
+  .footer-links a {
+    color: rgba(244, 241, 233, 0.78);
+    font-size: 0.88rem;
+  }
+
+  .footer-links a:hover {
+    color: var(--color-gold);
+  }
+
+  .footer-bottom {
+    padding-top: 24px;
+    font-size: 0.8rem;
+    color: rgba(244, 241, 233, 0.56);
+    line-height: 1.65;
+  }
+
+  .footer-bottom p {
+    margin: 0;
+  }
+
+  @media (max-width: 900px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+  }
+</style>

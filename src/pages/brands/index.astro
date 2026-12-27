@@ -1,0 +1,101 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { BRANDS } from '@data/brands';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '机场品牌库', url: '/brands/' },
+];
+---
+
+<BaseLayout
+  title="机场品牌数据库｜2026–2027 机场档案与资料核查中心"
+  description="结构化收录机场品牌定位、线路架构、套餐周期、客户端支持与核查状态。缺项一律标注待核实，拒绝虚构价格与测速。"
+  canonicalPath="/brands/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumb items={breadcrumbs} />
+      <span class="eyebrow">STRUCTURED BRAND ARCHIVE</span>
+      <h1>2026–2027 机场品牌数据库</h1>
+      <p class="lead">
+        每条品牌档案均采用 25 项统一字段规范管理，严格区分公开资料、实测记录与「待核实」状态。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="brand-list-grid">
+        {BRANDS.map((brand) => (
+          <article class="brand-card">
+            <div class="top-row">
+              <span class="badge badge-dark">2027 排名第 {brand.rank} 名</span>
+              <span class="badge badge-verified">优惠码：{brand.promoCode}</span>
+            </div>
+            <h2><a href={`/brands/${brand.slug}/`}>{brand.name}</a></h2>
+            <p class="pos">{brand.positioning}</p>
+            <p class="desc">{brand.intro}</p>
+            <div class="card-actions">
+              <a href={`/brands/${brand.slug}/`} class="btn btn-primary">查看完整评测与套餐</a>
+              <a href={brand.registerUrl} target="_blank" rel="noopener noreferrer sponsored" class="btn btn-gold">官网注册</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: 44px 0 36px;
+    background: var(--color-paper-elevated);
+  }
+  .lead {
+    max-width: 720px;
+    color: var(--color-deep-sea);
+  }
+  .brand-list-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .brand-card {
+    padding: 28px;
+    background: var(--color-paper-elevated);
+    border-top: 2px solid var(--color-midnight);
+    display: flex;
+    flex-direction: column;
+  }
+  .top-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .meta {
+    font-size: 0.8rem;
+    color: var(--color-muted);
+  }
+  .pos {
+    color: var(--color-gold-dark);
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+  }
+  .desc {
+    font-size: 0.92rem;
+    flex: 1;
+  }
+  .card-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (max-width: 768px) {
+    .brand-list-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

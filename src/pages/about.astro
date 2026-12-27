@@ -1,0 +1,67 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { RANKING_WEIGHTS } from '@data/rankings';
+import { KEYWORD_STATS } from '@data/keywords';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '关于本站', url: '/about/' },
+];
+---
+
+<BaseLayout
+  title="关于本站、评测标准与商业披露｜2026–2027 机场推荐"
+  description="了解 2026–2027 机场推荐的编辑原则、六维评测权重、内容核查状态机制、商业合作披露与免责声明。"
+  canonicalPath="/about/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumb items={breadcrumbs} />
+      <span class="eyebrow">EDITORIAL CHARTER</span>
+      <h1>关于「2026–2027 机场推荐」与评测标准</h1>
+      <p class="lead">
+        本站是一个面向中文用户的独立网络服务资料整理、教程编写与评测研究平台，致力于通过透明的核查标准与结构化数据库帮助用户降低试错成本。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container prose">
+      <h2>一、我们的编辑与事实核查原则</h2>
+      <ul>
+        <li><strong>不虚构身份</strong>：本站为独立编辑团队维护的信息平台，不冒充官方机构或不存在的科研院所。</li>
+        <li><strong>缺项一律标注「待核实」</strong>：任何未获一手验证的实时价格、节点数、测速数据和优惠码均不编造。</li>
+        <li><strong>发布状态与核查状态分离</strong>：文章已发布（PUBLISHED）不代表所有外部商业参数永久有效，所有档案均标注最近核查日期。</li>
+        <li><strong>内容规划规模</strong>：当前全站关键词矩阵覆盖 {KEYWORD_STATS.totalGroups} 大主题集群、{KEYWORD_STATS.totalIntentClusters} 个搜索意图集群及 {KEYWORD_STATS.totalCandidateKeywords}+ 候选研究关键词，坚持“一意图一核心页面”，杜绝低质量重复堆砌。</li>
+      </ul>
+
+      <h2>二、六维加权评测标准</h2>
+      <ul>
+        {RANKING_WEIGHTS.map((w) => (
+          <li><strong>{w.dimension}（{w.weight}%）</strong>：{w.description}</li>
+        ))}
+      </ul>
+
+      <h2 id="disclosure">三、商业合作披露与免责声明</h2>
+      <p>
+        本站将推广链接与客观评测信息严格分离。若未来引入返佣或推广合作，将在对应位置清晰标注，且任何商业合作均不允许直接决定客观排行榜名次。
+      </p>
+      <p>
+        本站提供的网络知识、客户端教程与套餐对比仅供学习与合法合规的网络技术研究参考。请用户遵守所在地法律法规，并在购买任何第三方网络服务前自行核对服务商最新条款。
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: 44px 0 36px;
+    background: var(--color-paper-elevated);
+  }
+  .lead {
+    max-width: 760px;
+    color: var(--color-deep-sea);
+  }
+</style>

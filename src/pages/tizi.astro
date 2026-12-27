@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import SectionArchive from '@components/SectionArchive.astro';
+
+const all = await getCollection('articles');
+const articles = all.filter((a) =>
+  ['年度排行榜', '消费决策与风险'].includes(a.data.topic)
+);
+---
+
+<SectionArchive
+  title="2027 梯子推荐与网络代理服务指南"
+  seoTitle="2027梯子推荐｜机场与网络代理服务对比及选购指南"
+  description="厘清机场订阅服务、自建节点与传统 VPN 代理的架构差异，提供 2027 年度理性选型建议。"
+  eyebrow="PROXY & TIZI GUIDE"
+  canonicalPath="/tizi/"
+  sectionName="梯子推荐"
+  articles={articles}
+/>

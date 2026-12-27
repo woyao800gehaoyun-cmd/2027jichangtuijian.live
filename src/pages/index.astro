@@ -1,0 +1,774 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { SITE } from '@data/site';
+import { BRANDS, getWeightedScore } from '@data/brands';
+import { RANKING_CATEGORIES, RANKING_WEIGHTS } from '@data/rankings';
+
+const allArticles = await getCollection('articles');
+const sortedArticles = allArticles.sort((a, b) =>
+  b.data.updatedAt.localeCompare(a.data.updatedAt)
+);
+const leadArticle = sortedArticles[0];
+const secondaryArticles = sortedArticles.slice(1, 7);
+
+const homeFaqs = [
+  {
+    question: '2027机场推荐排行榜是如何评估的？',
+    answer:
+      '本站采用六维加权评估框架：稳定性（25%）、线路与网络表现（20%）、套餐性价比（20%）、信息透明度（15%）、客户端体验（10%）与售后政策（10%）。所有未完成一手核查的数据均明确标注“待核实”，不虚构测速或价格。',
+  },
+  {
+    question: '新手选择机场应该优先月付还是年付？',
+    answer:
+      '建议优先选择月付测试。无论服务商宣传多稳定，都应先通过 1 个月的实际使用检验本地宽带晚高峰表现、客户端兼容性与工单响应速度，再决定是否续费或升级季付、年付。',
+  },
+  {
+    question: 'IEPL 专线机场和普通中转机场有什么区别？',
+    answer:
+      'IEPL/IPLC 专线通过运营商跨境内网通道传输，晚高峰抗拥堵与丢包控制通常更优，适合办公和开发者；普通 BGP 中转成本更低、性价比更高，适合日常浏览与轻中度流媒体。',
+  },
+  {
+    question: '如何估算自己每月需要多少机场流量？',
+    answer:
+      '纯网页与 AI 工具办公通常每月 30GB–80GB 即可；如果每天观看 1080P/4K 视频，建议预留 200GB–500GB，并留意高倍率节点的流量折算规则。可使用本站实用工具页的流量计算器进行估算。',
+  },
+];
+---
+
+<BaseLayout
+  title={SITE.homeTitle}
+  description={SITE.description}
+  canonicalPath="/"
+  faqs={homeFaqs}
+>
+  <!-- 1. Hero 首屏 -->
+  <section class="hero-section">
+    <div class="hero-ambient" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <div class="hero-copy reveal">
+        <span class="eyebrow">2026–2027 年度网络服务研究出版物</span>
+        <h1 class="hero-h1">{SITE.homeH1}</h1>
+        <p class="hero-subtitle">{SITE.description}</p>
+        <div class="hero-actions">
+          <a href="/ranking/2027/" class="btn btn-primary">浏览 2027 机场排行榜</a>
+          <a href="/brands/" class="btn btn-secondary">查阅机场品牌数据库</a>
+          <button type="button" class="btn btn-gold" data-open-search>全站检索文章与品牌</button>
+        </div>
+      </div>
+
+      <aside class="hero-dossier reveal" aria-label="本期研究摘要">
+        <div class="dossier-label">EDITION 2026–2027 · 核查原则</div>
+        <ul class="dossier-metrics">
+          <li>
+            <strong>六维评估</strong>
+            <span>稳定性 / 线路 / 性价比 / 透明度 / 客户端 / 售后</span>
+          </li>
+          <li>
+            <strong>真实核查</strong>
+            <span>缺项一律标注「待核实」，拒绝编造测速与价格</span>
+          </li>
+          <li>
+            <strong>{allArticles.length}+ 篇深度内容</strong>
+            <span>覆盖年度榜单、客户端教程、线路原理与故障排查</span>
+          </li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 2. 年度排行榜 -->
+  <section class="section-block" aria-labelledby="rankings-title">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">ANNUAL RANKINGS</span>
+          <h2 id="rankings-title">2026–2027 年度机场排行榜体系</h2>
+          <p>按使用场景拆分为 7 个独立榜单，结合透明加权模型，帮助不同预算与网络需求的用户快速定位。</p>
+        </div>
+        <a href="/ranking/2027/" class="btn btn-secondary">查看全部榜单说明</a>
+      </div>
+
+      <div class="ranking-mosaic">
+        {RANKING_CATEGORIES.slice(0, 6).map((cat, index) => (
+          <a href={`/ranking/${cat.slug}/`} class={`ranking-tile ${index === 0 ? 'is-featured' : ''}`}>
+            <span class="tile-index">0{index + 1}</span>
+            <h3>{cat.title}</h3>
+            <p>{cat.focus}</p>
+            <span class="tile-meta">更新：{cat.updatedAt} →</span>
+          </a>
+        ))}
+      </div>
+
+      <div class="weights-strip">
+        {RANKING_WEIGHTS.map((w) => (
+          <div class="weight-pill">
+            <strong>{w.dimension} {w.weight}%</strong>
+            <span>{w.description}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 最新品牌评测与数据库 -->
+  <section class="section-block alt-surface" aria-labelledby="brands-title">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">BRAND DATABASE</span>
+          <h2 id="brands-title">机场品牌数据库与核查档案</h2>
+          <p>统一结构化存储品牌线路、套餐周期、客户端支持与优缺点。未获一手验证的实时价格与节点数均如实标注「待核实」。</p>
+        </div>
+        <a href="/brands/" class="btn btn-secondary">进入完整品牌库</a>
+      </div>
+
+      <div class="brand-grid">
+        {BRANDS.slice(0, 6).map((brand) => (
+          <article class="brand-dossier-card">
+            <div class="brand-card-top">
+              <span class="badge badge-dark">第 {brand.rank} 名 · 综合 {getWeightedScore(brand)} 分</span>
+              <span class="badge badge-verified">优惠码：{brand.promoCode}</span>
+            </div>
+            <h3><a href={`/brands/${brand.slug}/`}>{brand.name}</a></h3>
+            <p class="brand-pos">{brand.positioning}</p>
+            <dl class="brand-specs">
+              <div>
+                <dt>推荐套餐</dt>
+                <dd>{brand.recommendedPlanNote}</dd>
+              </div>
+              <div>
+                <dt>线路架构</dt>
+                <dd>{brand.lineType}</dd>
+              </div>
+              <div>
+                <dt>起步参考</dt>
+                <dd>{brand.plans[0]?.planName}（{brand.plans[0]?.price}）</dd>
+              </div>
+              <div>
+                <dt>售后与工单</dt>
+                <dd>{brand.afterSales}</dd>
+              </div>
+            </dl>
+            <div class="brand-card-footer">
+              <a href={`/brands/${brand.slug}/`} class="text-link">查看详细档案 →</a>
+              <a href={brand.registerUrl} target="_blank" rel="noopener noreferrer sponsored" class="btn btn-primary" style="padding:7px 14px;font-size:0.82rem;">前往官网注册</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 机场对比中心 -->
+  <section class="section-block" aria-labelledby="compare-title">
+    <div class="container">
+      <div class="compare-banner">
+        <div>
+          <span class="eyebrow">COMPARISON CENTER</span>
+          <h2 id="compare-title">机场对比中心：多品牌与套餐横向评估</h2>
+          <p>支持双品牌与三品牌结构化并排对比，涵盖线路类型、倍率规则、月付与年付成本差异、流量重置规则及客户端兼容性。</p>
+        </div>
+        <div class="compare-actions">
+          <a href="/compare/" class="btn btn-primary">打开品牌对比工具</a>
+          <a href="/discounts/" class="btn btn-secondary">查看套餐与优惠分析</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 最新文章（杂志式错落构图） -->
+  <section class="section-block alt-surface" aria-labelledby="articles-title">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">EDITORIAL DISPATCH</span>
+          <h2 id="articles-title">深度专题与最新指南</h2>
+          <p>拒绝模板化堆砌，每篇文章围绕独立搜索意图与真实决策问题编写。</p>
+        </div>
+        <a href="/reviews/" class="btn btn-secondary">浏览全部深度评测</a>
+      </div>
+
+      <div class="editorial-layout">
+        {leadArticle && (
+          <article class="lead-story">
+            <span class="badge badge-dark">{leadArticle.data.tier} 级旗舰支柱</span>
+            <h3>
+              <a href={`/articles/${leadArticle.id.replace(/\.mdx?$/, '')}/`}>
+                {leadArticle.data.title}
+              </a>
+            </h3>
+            <p>{leadArticle.data.description}</p>
+            <div class="story-meta">
+              <span>栏目：{leadArticle.data.topic}</span>
+              <span>更新：{leadArticle.data.updatedAt}</span>
+            </div>
+          </article>
+        )}
+
+        <div class="story-list">
+          {secondaryArticles.map((art) => (
+            <article class="story-row">
+              <div class="story-row-meta">
+                <span class="story-topic">{art.data.topic}</span>
+                <span>{art.data.updatedAt}</span>
+              </div>
+              <h3>
+                <a href={`/articles/${art.id.replace(/\.mdx?$/, '')}/`}>{art.data.title}</a>
+              </h3>
+              <p>{art.data.description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 网络知识中心 + 7. 实用工具 -->
+  <section class="section-block" aria-labelledby="knowledge-tools-title">
+    <div class="container dual-hub">
+      <div>
+        <span class="eyebrow">NETWORK KNOWLEDGE</span>
+        <h2 id="knowledge-tools-title">网络知识与全平台客户端专题</h2>
+        <p class="hub-desc">覆盖中转/BGP/直连、原生/家宽/住宅 IP、SS/SSR/V2Ray/Trojan 协议，以及 Windows/Mac/Android/iOS/Linux 全平台客户端选型。</p>
+        <div class="keyword-hub-grid">
+          <a href="/articles/relay-bgp-direct-airport-guide/" class="kw-pill">中转 / BGP / 直连机场</a>
+          <a href="/articles/native-residential-isp-ip-airport/" class="kw-pill">原生 IP / 家宽 / 住宅 IP 机场</a>
+          <a href="/articles/ss-ssr-airport-guide/" class="kw-pill">SS / SSR 机场</a>
+          <a href="/articles/v2ray-airport-guide/" class="kw-pill">V2Ray 机场</a>
+          <a href="/articles/trojan-airport-guide/" class="kw-pill">Trojan 机场</a>
+          <a href="/articles/clash-airport-guide/" class="kw-pill">Clash / Verge / Meta 机场</a>
+          <a href="/articles/clash-for-windows-airport/" class="kw-pill">Clash for Windows 迁移</a>
+          <a href="/articles/shadowrocket-airport-guide/" class="kw-pill">Shadowrocket 小火箭机场</a>
+          <a href="/articles/quantumult-x-airport/" class="kw-pill">Quantumult X 圈X机场</a>
+          <a href="/articles/stash-airport-guide/" class="kw-pill">Stash 机场</a>
+          <a href="/articles/v2rayn-airport-guide/" class="kw-pill">v2rayN / v2rayNG 机场</a>
+          <a href="/articles/sing-box-airport-guide/" class="kw-pill">sing-box 机场</a>
+          <a href="/articles/windows-airport-client-guide/" class="kw-pill">Windows 机场与客户端</a>
+          <a href="/articles/mac-airport-client-guide/" class="kw-pill">Mac 机场与客户端</a>
+          <a href="/articles/android-airport-client-guide/" class="kw-pill">Android 安卓机场与客户端</a>
+          <a href="/articles/ios-iphone-airport-client-guide/" class="kw-pill">iOS / iPhone 机场与客户端</a>
+          <a href="/articles/linux-airport-client-guide/" class="kw-pill">Linux 机场配置指南</a>
+          <a href="/articles/all-platform-airport-clients-2027/" class="kw-pill">2027 全平台客户端大全 →</a>
+        </div>
+      </div>
+
+      <div class="tools-box">
+        <span class="eyebrow">INTERACTIVE TOOLS</span>
+        <h2>实用决策工具箱</h2>
+        <p class="hub-desc">纯前端实时计算，不上传任何用户隐私数据，辅助您做出理性消费决策。</p>
+        <div class="tools-mini-grid">
+          <a href="/tools/#cost-calc" class="tool-chip">机场套餐月均成本计算器</a>
+          <a href="/tools/#traffic-calc" class="tool-chip">月度流量需求计算器</a>
+          <a href="/tools/#value-calc" class="tool-chip">套餐性价比对比器</a>
+          <a href="/compare/" class="tool-chip">多品牌数据对比工具</a>
+          <a href="/tools/#client-helper" class="tool-chip">客户端选择助手</a>
+          <a href="/tools/#buy-checklist" class="tool-chip">机场购买前核查清单</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. FAQ -->
+  <section class="section-block alt-surface" aria-labelledby="home-faq-title">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">FREQUENTLY ASKED QUESTIONS</span>
+          <h2 id="home-faq-title">高频问题解答</h2>
+        </div>
+      </div>
+      <div class="home-faq-grid">
+        {homeFaqs.map((faq) => (
+          <div class="home-faq-item">
+            <h3>{faq.question}</h3>
+            <p>{faq.answer}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-section {
+    position: relative;
+    padding: 72px 0 68px;
+    overflow: hidden;
+    background: linear-gradient(160deg, var(--color-paper-elevated) 0%, var(--color-paper) 60%, var(--color-glacier-soft) 100%);
+  }
+
+  .hero-ambient {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(17, 27, 44, 0.055) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45), transparent 85%);
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.35fr 0.85fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .hero-h1 {
+    font-size: var(--text-3xl);
+    line-height: 1.24;
+    margin-bottom: 20px;
+    color: var(--color-midnight);
+  }
+
+  .hero-subtitle {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--color-deep-sea);
+    max-width: 640px;
+    margin-bottom: 28px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .hero-dossier {
+    background-color: var(--color-midnight);
+    color: var(--color-paper);
+    padding: 28px;
+    border-radius: var(--radius-sm);
+    border-top: 3px solid var(--color-gold);
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .dossier-label {
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+    color: var(--color-gold);
+    margin-bottom: 18px;
+    font-weight: 600;
+  }
+
+  .dossier-metrics {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 18px;
+  }
+
+  .dossier-metrics li {
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(244, 241, 233, 0.14);
+  }
+
+  .dossier-metrics li:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .dossier-metrics strong {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 1.12rem;
+    color: var(--color-paper);
+    margin-bottom: 4px;
+  }
+
+  .dossier-metrics span {
+    font-size: 0.84rem;
+    color: rgba(244, 241, 233, 0.72);
+  }
+
+  .alt-surface {
+    background-color: var(--color-paper-elevated);
+  }
+
+  /* Rankings Mosaic */
+  .ranking-mosaic {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .ranking-tile {
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    background-color: var(--color-paper-elevated);
+    border-top: 2px solid var(--color-midnight);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-ink);
+    transition: transform 0.22s var(--ease-editorial), background-color 0.22s;
+  }
+
+  .ranking-tile.is-featured {
+    background-color: var(--color-midnight);
+    color: var(--color-paper);
+    border-top-color: var(--color-gold);
+  }
+
+  .ranking-tile.is-featured h3,
+  .ranking-tile.is-featured .tile-meta {
+    color: var(--color-paper);
+  }
+
+  .ranking-tile.is-featured p {
+    color: rgba(244, 241, 233, 0.76);
+  }
+
+  .ranking-tile:hover {
+    transform: translateY(-3px);
+  }
+
+  .tile-index {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--color-gold);
+    margin-bottom: 10px;
+  }
+
+  .ranking-tile h3 {
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+  }
+
+  .ranking-tile p {
+    font-size: 0.88rem;
+    color: var(--color-muted);
+    margin-bottom: 18px;
+    flex: 1;
+  }
+
+  .tile-meta {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-deep-sea);
+  }
+
+  .weights-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 18px 20px;
+    background-color: var(--color-glacier-soft);
+    border-left: 3px solid var(--color-deep-sea);
+  }
+
+  .weight-pill strong {
+    display: block;
+    font-size: 0.86rem;
+    color: var(--color-midnight);
+  }
+
+  .weight-pill span {
+    font-size: 0.78rem;
+    color: var(--color-muted);
+  }
+
+  /* Brand Grid */
+  .brand-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .brand-dossier-card {
+    background-color: var(--color-paper);
+    padding: 26px;
+    border-top: 2px solid var(--color-deep-sea);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .brand-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .brand-date {
+    font-size: 0.78rem;
+    color: var(--color-muted);
+  }
+
+  .brand-dossier-card h3 {
+    font-size: 1.24rem;
+    margin-bottom: 6px;
+  }
+
+  .brand-pos {
+    font-size: 0.88rem;
+    color: var(--color-gold-dark);
+    margin-bottom: 16px;
+  }
+
+  .brand-specs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    margin: 0 0 18px;
+    padding: 14px 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .brand-specs dt {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+
+  .brand-specs dd {
+    margin: 2px 0 0;
+    font-size: 0.86rem;
+    color: var(--color-midnight);
+    font-weight: 500;
+  }
+
+  .brand-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .text-link {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-deep-sea);
+  }
+
+  .muted-link {
+    color: var(--color-muted);
+    font-weight: 500;
+  }
+
+  /* Compare Banner */
+  .compare-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 32px;
+    padding: 36px 40px;
+    background-color: var(--color-glacier-soft);
+    border-left: 4px solid var(--color-midnight);
+    flex-wrap: wrap;
+  }
+
+  .compare-banner h2 {
+    font-size: 1.65rem;
+    margin-bottom: 8px;
+  }
+
+  .compare-banner p {
+    margin: 0;
+    max-width: 620px;
+    color: var(--color-deep-sea);
+  }
+
+  .compare-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* Editorial Layout */
+  .editorial-layout {
+    display: grid;
+    grid-template-columns: 1.05fr 1.15fr;
+    gap: 36px;
+    align-items: start;
+  }
+
+  .lead-story {
+    padding: 32px;
+    background-color: var(--color-paper);
+    border-top: 3px solid var(--color-midnight);
+  }
+
+  .lead-story h3 {
+    font-size: 1.6rem;
+    margin: 14px 0 12px;
+  }
+
+  .lead-story p {
+    color: var(--color-ink);
+    margin-bottom: 18px;
+  }
+
+  .story-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 0.82rem;
+    color: var(--color-muted);
+  }
+
+  .story-list {
+    display: grid;
+    gap: 0;
+  }
+
+  .story-row {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .story-row:first-child {
+    padding-top: 0;
+  }
+
+  .story-row-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--color-muted);
+    margin-bottom: 4px;
+  }
+
+  .story-topic {
+    color: var(--color-gold-dark);
+    font-weight: 600;
+  }
+
+  .story-row h3 {
+    font-size: 1.08rem;
+    margin-bottom: 4px;
+  }
+
+  .story-row p {
+    font-size: 0.86rem;
+    color: var(--color-muted);
+    margin: 0;
+  }
+
+  /* Dual Hub */
+  .dual-hub {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 44px;
+  }
+
+  .hub-desc {
+    color: var(--color-muted);
+    margin-bottom: 20px;
+  }
+
+  .hub-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 12px;
+  }
+
+  .hub-links a {
+    display: block;
+    padding: 12px 16px;
+    background-color: var(--color-paper-elevated);
+    border-left: 3px solid var(--color-gold);
+    font-weight: 600;
+    color: var(--color-midnight);
+  }
+
+  .hub-links a:hover {
+    background-color: var(--color-glacier-soft);
+  }
+
+  .keyword-hub-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .kw-pill {
+    display: inline-block;
+    padding: 7px 12px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--color-midnight);
+    background-color: var(--color-paper-elevated);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+  }
+
+  .kw-pill:hover {
+    background-color: var(--color-midnight);
+    color: var(--color-paper);
+    border-color: var(--color-midnight);
+  }
+
+  .tools-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .tool-chip {
+    padding: 14px 16px;
+    background-color: var(--color-paper-elevated);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-midnight);
+  }
+
+  .tool-chip:hover {
+    border-color: var(--color-midnight);
+    background-color: var(--color-glacier-soft);
+  }
+
+  /* Home FAQ */
+  .home-faq-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .home-faq-item {
+    padding: 22px 24px;
+    background-color: var(--color-paper);
+    border-top: 2px solid var(--color-gold);
+  }
+
+  .home-faq-item h3 {
+    font-size: 1.06rem;
+    margin-bottom: 8px;
+  }
+
+  .home-faq-item p {
+    font-size: 0.9rem;
+    color: var(--color-ink);
+    margin: 0;
+  }
+
+  @media (max-width: 1024px) {
+    .hero-inner,
+    .editorial-layout,
+    .dual-hub {
+      grid-template-columns: 1fr;
+    }
+    .ranking-mosaic,
+    .weights-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 680px) {
+    .ranking-mosaic,
+    .weights-strip,
+    .brand-grid,
+    .home-faq-grid,
+    .tools-mini-grid,
+    .brand-specs {
+      grid-template-columns: 1fr;
+    }
+    .compare-banner {
+      padding: 24px;
+    }
+  }
+</style>

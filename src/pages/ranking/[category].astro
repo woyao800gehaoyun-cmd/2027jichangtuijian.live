@@ -1,0 +1,170 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { RANKING_CATEGORIES, RANKING_WEIGHTS } from '@data/rankings';
+import { getBrandsByCategory, getWeightedScore } from '@data/brands';
+
+export function getStaticPaths() {
+  return RANKING_CATEGORIES.map((category) => ({
+    params: { category: category.slug },
+    props: { category },
+  }));
+}
+
+const { category } = Astro.props;
+const matchedBrands = getBrandsByCategory(category.slug);
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '排行榜', url: '/ranking/2027/' },
+  { name: category.title, url: `/ranking/${category.slug}/` },
+];
+---
+
+<BaseLayout
+  title={category.seoTitle}
+  description={category.description}
+  canonicalPath={`/ranking/${category.slug}/`}
+  modifiedTime={category.updatedAt}
+  breadcrumbs={breadcrumbs}
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumb items={breadcrumbs} />
+      <span class="eyebrow">INDEPENDENT RANKING SYSTEM</span>
+      <h1>{category.h1}</h1>
+      <p class="lead">{category.description}</p>
+      <div class="ranking-tabs" role="navigation" aria-label="切换排行榜维度">
+        {RANKING_CATEGORIES.map((c) => (
+          <a
+            href={`/ranking/${c.slug}/`}
+            class={`tab-pill ${c.slug === category.slug ? 'is-active' : ''}`}
+          >
+            {c.title}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <h2>本榜纳入观察的品牌档案</h2>
+      <p class="section-note">{category.methodologyNote}</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>品牌名称</th>
+              <th>核心推荐套餐</th>
+              <th>优惠码</th>
+              <th>综合评分</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {matchedBrands.map((b) => (
+              <tr>
+                <td><span class="badge badge-dark">#{b.rank}</span></td>
+                <td>
+                  <strong><a href={`/brands/${b.slug}/`}>{b.name}</a></strong>
+                  <div style="font-size:0.78rem;color:var(--color-muted);">{b.lineType}</div>
+                </td>
+                <td>{b.recommendedPlanNote}</td>
+                <td><code>{b.promoCode}</code></td>
+                <td><strong>{getWeightedScore(b)} / 10</strong></td>
+                <td style="white-space:nowrap;">
+                  <a href={`/brands/${b.slug}/`}>评测</a> ·
+                  <a href={b.registerUrl} target="_blank" rel="noopener noreferrer sponsored">官网注册 →</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="method-grid">
+        <div class="method-card">
+          <h3>六维评分权重机制</h3>
+          <ul>
+            {RANKING_WEIGHTS.map((w) => (
+              <li>
+                <strong>{w.dimension}（{w.weight}%）</strong>：{w.description}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="method-card">
+          <h3>商业合作披露与变更记录</h3>
+          <p>
+            商业推广链接与客观评估严格分离。任何付费合作均不允许直接决定排行榜名次；尚未完成一手验证的数据不伪装为实测结果。
+          </p>
+          <h4>历史变更记录</h4>
+          <ul>
+            {category.changelog.map((item) => (
+              <li><strong>{item.date}</strong>：{item.note}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: 44px 0 36px;
+    background: var(--color-paper-elevated);
+  }
+  .lead {
+    max-width: 760px;
+    color: var(--color-deep-sea);
+    font-size: 1.06rem;
+  }
+  .ranking-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+  }
+  .tab-pill {
+    padding: 7px 14px;
+    font-size: 0.86rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--color-ink);
+    background: var(--color-paper);
+  }
+  .tab-pill.is-active,
+  .tab-pill:hover {
+    background: var(--color-midnight);
+    color: var(--color-paper);
+    border-color: var(--color-midnight);
+  }
+  .section-note {
+    color: var(--color-muted);
+    max-width: 780px;
+  }
+  .method-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 36px;
+  }
+  .method-card {
+    padding: 24px;
+    background: var(--color-paper-elevated);
+    border-top: 2px solid var(--color-midnight);
+  }
+  .method-card ul {
+    padding-left: 1.2em;
+    font-size: 0.9rem;
+  }
+  @media (max-width: 768px) {
+    .method-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import SectionArchive from '@components/SectionArchive.astro';
+
+const all = await getCollection('articles');
+const articles = all.filter((a) => a.data.topic === '故障排查');
+---
+
+<SectionArchive
+  title="机场连接故障排查与诊断中心"
+  seoTitle="机场无法连接、节点超时与订阅失效排查指南｜2026–2027 机场推荐"
+  description="针对机场突然无法连接、节点超时、订阅导入失败、流量异常与客户端报错提供系统排查流程。"
+  eyebrow="TROUBLESHOOTING"
+  canonicalPath="/troubleshooting/"
+  sectionName="故障排查"
+  articles={articles}
+/>

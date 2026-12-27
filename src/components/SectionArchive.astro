@@ -1,0 +1,102 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import type { CollectionEntry } from 'astro:content';
+
+export interface Props {
+  title: string;
+  seoTitle: string;
+  description: string;
+  eyebrow: string;
+  canonicalPath: string;
+  sectionName: string;
+  articles: CollectionEntry<'articles'>[];
+}
+
+const { title, seoTitle, description, eyebrow, canonicalPath, sectionName, articles } = Astro.props;
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: sectionName, url: canonicalPath },
+];
+---
+
+<BaseLayout
+  title={seoTitle}
+  description={description}
+  canonicalPath={canonicalPath}
+  breadcrumbs={breadcrumbs}
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumb items={breadcrumbs} />
+      <span class="eyebrow">{eyebrow}</span>
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="archive-list">
+        {articles.map((art) => (
+          <article class="archive-item">
+            <div class="archive-meta">
+              <span class="badge badge-glacier">{art.data.topic}</span>
+              <span class="badge badge-dark">{art.data.tier} 级</span>
+              <span>更新：{art.data.updatedAt}</span>
+            </div>
+            <h2>
+              <a href={`/articles/${art.id.replace(/\.mdx?$/, '')}/`}>{art.data.title}</a>
+            </h2>
+            <p>{art.data.description}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: 44px 0 36px;
+    background: var(--color-paper-elevated);
+  }
+  .lead {
+    max-width: 740px;
+    color: var(--color-deep-sea);
+  }
+  .archive-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .archive-item {
+    padding: 24px;
+    background: var(--color-paper-elevated);
+    border-top: 2px solid var(--color-midnight);
+  }
+  .archive-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--color-muted);
+    margin-bottom: 10px;
+  }
+  .archive-item h2 {
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+  }
+  .archive-item p {
+    font-size: 0.9rem;
+    color: var(--color-ink);
+    margin: 0;
+  }
+  @media (max-width: 768px) {
+    .archive-list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,327 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '实用工具', url: '/tools/' },
+];
+---
+
+<BaseLayout
+  title="机场实用工具箱｜套餐成本计算器、流量估算、客户端助手与核查清单"
+  description="提供机场套餐月均成本计算器、月度流量需求计算器、套餐性价比对比器、客户端选择助手、购买前核查清单与线路术语速查。"
+  canonicalPath="/tools/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumb items={breadcrumbs} />
+      <span class="eyebrow">INTERACTIVE DECISION SUITE</span>
+      <h1>机场选择实用工具箱</h1>
+      <p class="lead">所有计算均在浏览器本地完成，不上传任何数据。帮助您核算真实月均成本、估算流量需求与核对购买条款。</p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container tools-stack">
+      <!-- 1. 机场套餐成本计算器 -->
+      <div class="tool-panel" id="cost-calc">
+        <h2>1. 机场套餐真实月均成本计算器</h2>
+        <p class="tool-desc">输入套餐总价、付款周期（月数）、每月标称流量与常用节点平均倍率，计算真实月均支出与每 100GB 实际成本。</p>
+        <div class="form-grid">
+          <label>套餐总价（元）<input type="number" id="c-price" value="180" min="1" step="1" /></label>
+          <label>付款周期（月）<input type="number" id="c-months" value="12" min="1" step="1" /></label>
+          <label>每月标称流量（GB）<input type="number" id="c-gb" value="200" min="1" step="10" /></label>
+          <label>常用节点平均倍率<input type="number" id="c-mult" value="1" min="0.1" step="0.1" /></label>
+        </div>
+        <div class="result-box" id="c-result"></div>
+      </div>
+
+      <!-- 2. 流量需求计算器 -->
+      <div class="tool-panel" id="traffic-calc">
+        <h2>2. 月度流量需求计算器</h2>
+        <p class="tool-desc">根据日常网页/AI 办公、1080P/4K 流媒体与文件同步习惯，估算每月建议流量档位。</p>
+        <div class="form-grid">
+          <label>每日网页与 AI 工具（小时）<input type="number" id="t-web" value="3" min="0" max="24" step="0.5" /></label>
+          <label>每日 1080P 视频（小时）<input type="number" id="t-hd" value="1" min="0" max="24" step="0.5" /></label>
+          <label>每日 4K 视频（小时）<input type="number" id="t-4k" value="0.5" min="0" max="24" step="0.5" /></label>
+          <label>每月云端/代码同步（GB）<input type="number" id="t-sync" value="20" min="0" step="5" /></label>
+        </div>
+        <div class="result-box" id="t-result"></div>
+      </div>
+
+      <!-- 3. 套餐性价比对比器 -->
+      <div class="tool-panel" id="value-calc">
+        <h2>3. 套餐性价比对比器（月付 vs 年付 / 方案 A vs B）</h2>
+        <div class="form-grid">
+          <label>方案 A 月均价（元）<input type="number" id="v-a-price" value="25" min="1" /></label>
+          <label>方案 A 月流量（GB）<input type="number" id="v-a-gb" value="150" min="1" /></label>
+          <label>方案 B 月均价（元）<input type="number" id="v-b-price" value="18" min="1" /></label>
+          <label>方案 B 月流量（GB）<input type="number" id="v-b-gb" value="120" min="1" /></label>
+        </div>
+        <div class="result-box" id="v-result"></div>
+      </div>
+
+      <!-- 4. 客户端选择助手 -->
+      <div class="tool-panel" id="client-helper">
+        <h2>4. 客户端选择助手</h2>
+        <div class="form-grid">
+          <label>
+            您的操作系统
+            <select id="ch-os">
+              <option value="windows">Windows</option>
+              <option value="macos">macOS</option>
+              <option value="ios">iOS / iPadOS</option>
+              <option value="android">Android</option>
+            </select>
+          </label>
+          <label>
+            使用偏好
+            <select id="ch-pref">
+              <option value="easy">新手易用、图形界面清晰</option>
+              <option value="advanced">进阶分流规则、多协议支持</option>
+            </select>
+          </label>
+        </div>
+        <div class="result-box" id="ch-result"></div>
+      </div>
+
+      <!-- 5. 机场购买前检查清单 -->
+      <div class="tool-panel" id="buy-checklist">
+        <h2>5. 机场购买前 8 项必查清单</h2>
+        <div class="checklist" id="checklist-items">
+          <label><input type="checkbox" /> 已确认支持月付，先短期验证本地宽带晚高峰表现</label>
+          <label><input type="checkbox" /> 已核查常用地区节点（港/日/新/美）的倍率规则</label>
+          <label><input type="checkbox" /> 已确认流量重置周期（按账单日还是自然月 1 号）</label>
+          <label><input type="checkbox" /> 已确认同时在线设备数 / IP 限制是否满足多端需求</label>
+          <label><input type="checkbox" /> 已阅读官网退款政策与服务条款（ToS / FUP）</label>
+          <label><input type="checkbox" /> 已确认订阅链接兼容当前常用客户端（Clash Verge / 小火箭 / Hiddify）</label>
+          <label><input type="checkbox" /> 已评估是否需要流媒体或 AI 工具访问支持</label>
+          <label><input type="checkbox" /> 已准备独立邮箱注册，不复用核心金融/工作密码</label>
+        </div>
+        <div class="result-box" id="ck-result">已完成 0 / 8 项核查</div>
+      </div>
+
+      <!-- 6. 线路知识速查 -->
+      <div class="tool-panel" id="route-glossary">
+        <h2>6. 线路与网络术语快速查询</h2>
+        <input type="search" id="g-search" class="glossary-input" placeholder="输入关键词筛选：IEPL、IPLC、倍率、BGP、延迟、Reality…" />
+        <div class="glossary-list" id="g-list"></div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  // 1. Cost Calc
+  function updateCost() {
+    const price = Math.max(0, Number(document.getElementById('c-price').value) || 0);
+    const months = Math.max(1, Number(document.getElementById('c-months').value) || 1);
+    const gb = Math.max(1, Number(document.getElementById('c-gb').value) || 1);
+    const mult = Math.max(0.1, Number(document.getElementById('c-mult').value) || 1);
+    const monthly = price / months;
+    const effectiveGb = gb / mult;
+    const per100 = (monthly / effectiveGb) * 100;
+    document.getElementById('c-result').innerHTML =
+      `真实月均成本：<strong>¥${monthly.toFixed(2)} / 月</strong> ｜ 折算可用流量：<strong>${effectiveGb.toFixed(1)} GB / 月</strong> ｜ 每 100GB 实际单价：<strong>¥${per100.toFixed(2)}</strong>`;
+  }
+  ['c-price', 'c-months', 'c-gb', 'c-mult'].forEach((id) =>
+    document.getElementById(id)?.addEventListener('input', updateCost)
+  );
+  updateCost();
+
+  // 2. Traffic Calc
+  function updateTraffic() {
+    const web = Math.max(0, Number(document.getElementById('t-web').value) || 0);
+    const hd = Math.max(0, Number(document.getElementById('t-hd').value) || 0);
+    const uhd = Math.max(0, Number(document.getElementById('t-4k').value) || 0);
+    const sync = Math.max(0, Number(document.getElementById('t-sync').value) || 0);
+    const monthlyGb = (web * 0.15 + hd * 2.2 + uhd * 7.0) * 30 + sync;
+    const recommended = monthlyGb < 80 ? '100GB 档位' : monthlyGb < 180 ? '200GB 档位' : monthlyGb < 450 ? '500GB 档位' : '1000GB 大流量档位';
+    document.getElementById('t-result').innerHTML =
+      `预估月度消耗：<strong>约 ${monthlyGb.toFixed(0)} GB / 月</strong> ｜ 建议选择：<strong>${recommended}</strong>（如常用 1.5x–2x 倍率节点，请相应上浮额度）`;
+  }
+  ['t-web', 't-hd', 't-4k', 't-sync'].forEach((id) =>
+    document.getElementById(id)?.addEventListener('input', updateTraffic)
+  );
+  updateTraffic();
+
+  // 3. Value Compare
+  function updateValue() {
+    const ap = Math.max(0.1, Number(document.getElementById('v-a-price').value) || 1);
+    const ag = Math.max(1, Number(document.getElementById('v-a-gb').value) || 1);
+    const bp = Math.max(0.1, Number(document.getElementById('v-b-price').value) || 1);
+    const bg = Math.max(1, Number(document.getElementById('v-b-gb').value) || 1);
+    const aUnit = (ap / ag) * 100;
+    const bUnit = (bp / bg) * 100;
+    const winner = aUnit < bUnit ? '方案 A 单位流量成本更低' : aUnit > bUnit ? '方案 B 单位流量成本更低' : '两方案单位流量单价持平';
+    document.getElementById('v-result').innerHTML =
+      `方案 A：<strong>¥${aUnit.toFixed(2)} / 100GB</strong> ｜ 方案 B：<strong>¥${bUnit.toFixed(2)} / 100GB</strong> ｜ 结论：<strong>${winner}</strong>（仍需结合线路稳定性与倍率综合判断）`;
+  }
+  ['v-a-price', 'v-a-gb', 'v-b-price', 'v-b-gb'].forEach((id) =>
+    document.getElementById(id)?.addEventListener('input', updateValue)
+  );
+  updateValue();
+
+  // 4. Client Helper
+  function updateClient() {
+    const os = document.getElementById('ch-os').value;
+    const pref = document.getElementById('ch-pref').value;
+    const map = {
+      windows: {
+        easy: '推荐 Clash Verge（Mihomo 内核）或 Hiddify：图形界面直观，支持一键订阅导入与 TUN 模式。',
+        advanced: '推荐 Clash Verge 或 v2rayN：支持自定义规则集、多内核切换与精细路由分流。',
+      },
+      macos: {
+        easy: '推荐 Clash Verge 或 Hiddify：原生适配 Apple Silicon，配置简洁。',
+        advanced: '推荐 Stash、Surge（付费）或 Clash Verge：支持深度规则编排与网络抓包诊断。',
+      },
+      ios: {
+        easy: '推荐 Shadowrocket（小火箭，美区 App Store 付费）：最普及、订阅兼容性高。',
+        advanced: '推荐 Stash 或 Surge for iOS：适合需要完整 Clash 规则体系或高级脚本的用户。',
+      },
+      android: {
+        easy: '推荐 Hiddify 或 Clash Meta for Android：开源免费，支持主流订阅格式。',
+        advanced: '推荐 v2rayNG 或 Clash Meta for Android：协议覆盖广，支持自定义路由。',
+      },
+    };
+    document.getElementById('ch-result').innerHTML = `<strong>选型参考：</strong>${map[os][pref]}`;
+  }
+  document.getElementById('ch-os')?.addEventListener('change', updateClient);
+  document.getElementById('ch-pref')?.addEventListener('change', updateClient);
+  updateClient();
+
+  // 5. Checklist
+  const checks = document.querySelectorAll('#checklist-items input[type="checkbox"]');
+  checks.forEach((cb) => {
+    cb.addEventListener('change', () => {
+      const done = Array.from(checks).filter((c) => c.checked).length;
+      document.getElementById('ck-result').innerHTML =
+        `已完成 <strong>${done} / ${checks.length}</strong> 项核查${done === checks.length ? ' — 已完成全部购前核对！' : ''}`;
+    });
+  });
+
+  // 6. Glossary
+  const glossary = [
+    { term: 'IEPL', desc: '国际以太网专线，二层点对点跨境内网通道，晚高峰抗拥堵与低丢包表现通常优于公网直连。' },
+    { term: 'IPLC', desc: '国际专线租用电路，传统跨境内网专线，路由固定、不经公网国际出口，带宽成本较高。' },
+    { term: '节点倍率', desc: '流量计费系数。例如 2x 倍率节点消耗 1GB 实际流量会扣除 2GB 套餐额度；0.5x 则扣除 0.5GB。' },
+    { term: 'BGP 中转', desc: '通过国内多线 BGP 机房转发流量至海外落地机，兼顾多运营商接入质量与成本控制。' },
+    { term: '延迟（Ping / RTT）', desc: '数据包往返时间，单位 ms。低延迟代表网页首包响应快，但并不等同于高下载带宽。' },
+    { term: 'VLESS + Reality', desc: '新一代轻量化代理传输方案，通过伪装常规 TLS 握手特征降低被干扰概率。' },
+    { term: 'Hysteria2', desc: '基于 QUIC/UDP 的高性能传输协议，在弱网和高丢包环境下能维持较高吞吐。' },
+  ];
+  function renderGlossary(q = '') {
+    const list = document.getElementById('g-list');
+    const kw = q.trim().toLowerCase();
+    const filtered = glossary.filter(
+      (g) => !kw || g.term.toLowerCase().includes(kw) || g.desc.toLowerCase().includes(kw)
+    );
+    list.innerHTML = filtered
+      .map((g) => `<div class="g-item"><strong>${g.term}</strong><p>${g.desc}</p></div>`)
+      .join('') || '<p>未匹配到相关术语。</p>';
+  }
+  document.getElementById('g-search')?.addEventListener('input', (e) => renderGlossary(e.target.value));
+  renderGlossary();
+</script>
+
+<style>
+  .page-hero {
+    padding: 44px 0 36px;
+    background: var(--color-paper-elevated);
+  }
+  .lead {
+    max-width: 720px;
+    color: var(--color-deep-sea);
+  }
+  .tools-stack {
+    display: grid;
+    gap: 28px;
+  }
+  .tool-panel {
+    padding: 28px;
+    background: var(--color-paper-elevated);
+    border-top: 2px solid var(--color-midnight);
+  }
+  .tool-desc {
+    color: var(--color-muted);
+    font-size: 0.9rem;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .form-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--color-midnight);
+  }
+  .form-grid input,
+  .form-grid select,
+  .glossary-input {
+    padding: 9px 12px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-paper);
+    font-size: 0.92rem;
+    color: var(--color-midnight);
+  }
+  .glossary-input {
+    width: 100%;
+    max-width: 480px;
+    margin-bottom: 16px;
+  }
+  .result-box {
+    padding: 14px 18px;
+    background: var(--color-glacier-soft);
+    border-left: 3px solid var(--color-deep-sea);
+    font-size: 0.92rem;
+    color: var(--color-midnight);
+  }
+  .checklist {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 16px;
+    font-size: 0.92rem;
+  }
+  .checklist label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .glossary-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .g-item {
+    padding: 14px 16px;
+    background: var(--color-paper);
+    border: 1px solid var(--color-border);
+  }
+  .g-item p {
+    margin: 4px 0 0;
+    font-size: 0.86rem;
+    color: var(--color-muted);
+  }
+  @media (max-width: 900px) {
+    .form-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .glossary-list {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 520px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

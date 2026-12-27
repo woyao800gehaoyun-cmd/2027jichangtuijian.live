@@ -1,0 +1,149 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { BRANDS } from '@data/brands';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '机场对比中心', url: '/compare/' },
+];
+---
+
+<BaseLayout
+  title="机场对比中心｜多品牌线路、套餐、流量与客户端横向比较"
+  description="支持选择 2 至 3 个机场品牌档案进行结构化并排对比，快速核查线路架构、套餐周期、倍率规则、客户端支持与优缺点。"
+  canonicalPath="/compare/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumb items={breadcrumbs} />
+      <span class="eyebrow">SIDE-BY-SIDE COMPARISON</span>
+      <h1>机场对比中心：多品牌与套餐横向评估</h1>
+      <p class="lead">选择下方任意 2 或 3 个品牌档案，实时展开全字段并排对比表。</p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="selector-bar">
+        <label>
+          <span>对比项 A</span>
+          <select id="cmp-a">
+            {BRANDS.map((b, i) => (
+              <option value={b.slug} selected={i === 0}>{b.name}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>对比项 B</span>
+          <select id="cmp-b">
+            {BRANDS.map((b, i) => (
+              <option value={b.slug} selected={i === 1}>{b.name}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>对比项 C（可选）</span>
+          <select id="cmp-c">
+            <option value="">不对比第三项</option>
+            {BRANDS.map((b, i) => (
+              <option value={b.slug} selected={i === 2}>{b.name}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <div class="table-wrap">
+        <table id="compare-table">
+          <thead id="cmp-head"></thead>
+          <tbody id="cmp-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ brandsData: BRANDS }}>
+  const selA = document.getElementById('cmp-a');
+  const selB = document.getElementById('cmp-b');
+  const selC = document.getElementById('cmp-c');
+  const thead = document.getElementById('cmp-head');
+  const tbody = document.getElementById('cmp-body');
+
+  function renderCompare() {
+    const slugs = [selA?.value, selB?.value, selC?.value].filter(Boolean);
+    const items = slugs.map((s) => brandsData.find((b) => b.slug === s)).filter(Boolean);
+    if (!thead || !tbody || items.length === 0) return;
+
+    thead.innerHTML =
+      '<tr><th>对比维度</th>' +
+      items.map((b) => `<th><a href="/brands/${b.slug}/">${b.name}</a></th>`).join('') +
+      '</tr>';
+
+    const rows = [
+      ['服务定位', (b) => b.positioning],
+      ['核查状态', (b) => (b.verificationStatus === 'VERIFIED' ? '已核查' : '待核实')],
+      ['线路类型', (b) => b.lineType],
+      ['套餐参考价格', (b) => b.plans[0]?.price || '待核实'],
+      ['付款周期', (b) => b.plans[0]?.billingCycle || '待核实'],
+      ['月度流量参考', (b) => b.plans[0]?.monthlyTraffic || '待核实'],
+      ['倍率规则', (b) => b.multiplier],
+      ['覆盖地区', (b) => b.regions.join('、')],
+      ['支持客户端', (b) => b.clients.join('、')],
+      ['核心优势', (b) => b.pros.join('；')],
+      ['主要不足', (b) => b.cons.join('；')],
+      ['适合人群', (b) => b.suitableFor.join('、')],
+      ['最近核查时间', (b) => b.lastVerified],
+    ];
+
+    tbody.innerHTML = rows
+      .map(
+        ([label, fn]) =>
+          `<tr><th>${label}</th>${items.map((b) => `<td>${fn(b)}</td>`).join('')}</tr>`
+      )
+      .join('');
+  }
+
+  selA?.addEventListener('change', renderCompare);
+  selB?.addEventListener('change', renderCompare);
+  selC?.addEventListener('change', renderCompare);
+  renderCompare();
+</script>
+
+<style>
+  .page-hero {
+    padding: 44px 0 36px;
+    background: var(--color-paper-elevated);
+  }
+  .lead {
+    color: var(--color-deep-sea);
+  }
+  .selector-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .selector-bar label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--color-midnight);
+  }
+  .selector-bar select {
+    padding: 10px 12px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-paper-elevated);
+    font-size: 0.92rem;
+    color: var(--color-midnight);
+  }
+  @media (max-width: 768px) {
+    .selector-bar {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import SectionArchive from '@components/SectionArchive.astro';
+
+const all = await getCollection('articles');
+const articles = all.filter((a) => a.data.topic === '线路与网络知识');
+---
+
+<SectionArchive
+  title="线路与网络技术知识库"
+  seoTitle="机场节点、IEPL/IPLC专线、倍率与延迟网络知识库｜2026–2027 机场推荐"
+  description="深入浅出讲解机场节点原理、IEPL 与 IPLC 专线差异、节点倍率计费、地区路由选择与延迟带宽关系。"
+  eyebrow="NETWORK KNOWLEDGE"
+  canonicalPath="/knowledge/"
+  sectionName="网络知识"
+  articles={articles}
+/>

@@ -1,0 +1,48 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '隐私政策', url: '/privacy/' },
+];
+---
+
+<BaseLayout
+  title="隐私政策｜2026–2027 机场推荐"
+  description="2026–2027 机场推荐（2027jichangtuijian.live）隐私保护与数据使用说明。"
+  canonicalPath="/privacy/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumb items={breadcrumbs} />
+      <h1>隐私政策</h1>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container prose">
+      <p>最近更新日期：2026-12-27</p>
+      <h2>1. 静态优先与最小化数据原则</h2>
+      <p>
+        2026–2027 机场推荐（https://2027jichangtuijian.live）采用静态优先架构。本站提供的套餐计算器、流量需求估算器、品牌对比工具与购买核查清单均在您的浏览器本地执行，不会将您的输入数据上传至本站服务器或任何未经授权的第三方。
+      </p>
+      <h2>2. 站内搜索与日志</h2>
+      <p>
+        站内搜索基于 Pagefind 静态索引在本地浏览器运行，不记录个人搜索历史。托管平台（Cloudflare Pages）可能会按行业标准记录基础访问日志用于安全防护与 DDoS 缓解。
+      </p>
+      <h2>3. 外部链接</h2>
+      <p>
+        本站页面可能包含指向第三方客户端官网、技术文档或服务商的外部链接。跳转至第三方网站后，适用该网站的隐私政策。
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding: 44px 0 24px;
+    background: var(--color-paper-elevated);
+  }
+</style>

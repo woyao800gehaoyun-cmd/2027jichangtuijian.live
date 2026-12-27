@@ -1,0 +1,130 @@
+<div class="search-modal" id="search-modal" hidden role="dialog" aria-modal="true" aria-label="站内搜索">
+  <div class="search-dialog">
+    <div class="search-dialog-header">
+      <strong>全站中文搜索（Pagefind）</strong>
+      <button type="button" class="search-close" id="close-search-btn" aria-label="关闭搜索">ESC / 关闭</button>
+    </div>
+    <div id="pagefind-modal-container" class="search-body"></div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    const modal = document.getElementById('search-modal');
+    const openBtns = document.querySelectorAll('#open-search-btn, [data-open-search]');
+    const closeBtn = document.getElementById('close-search-btn');
+    let initialized = false;
+
+    async function initPagefind() {
+      if (initialized) return;
+      initialized = true;
+      const container = document.getElementById('pagefind-modal-container');
+      if (!container) return;
+      try {
+        if (!document.querySelector('link[href="/pagefind/pagefind-ui.css"]')) {
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = '/pagefind/pagefind-ui.css';
+          document.head.appendChild(link);
+        }
+        await new Promise((resolve, reject) => {
+          if (window.PagefindUI) return resolve();
+          const s = document.createElement('script');
+          s.src = '/pagefind/pagefind-ui.js';
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+        new window.PagefindUI({
+          element: '#pagefind-modal-container',
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            placeholder: '搜索 2027机场推荐、IEPL、Clash、套餐对比、品牌档案…',
+            zero_results: '未找到与“[SEARCH_TERM]”直接相关的内容，请尝试更换关键词。',
+          },
+        });
+      } catch (err) {
+        container.innerHTML =
+          '<p style="color:#87909B;font-size:0.9rem;">搜索索引在生产构建（npm run build）后自动生成。您也可以直接访问 <a href="/search/">独立搜索页</a>。</p>';
+      }
+    }
+
+    function openModal() {
+      if (!modal) return;
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      initPagefind();
+      setTimeout(() => {
+        const input = modal.querySelector('input');
+        if (input) input.focus();
+      }, 120);
+    }
+
+    function closeModal() {
+      if (!modal) return;
+      modal.hidden = true;
+      document.body.style.overflow = '';
+    }
+
+    openBtns.forEach((btn) => btn.addEventListener('click', openModal));
+    closeBtn?.addEventListener('click', closeModal);
+    modal?.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal && !modal.hidden) closeModal();
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openModal();
+      }
+    });
+  })();
+</script>
+
+<style>
+  .search-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    background-color: rgba(17, 27, 44, 0.52);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 8vh 16px 24px;
+  }
+
+  .search-modal[hidden] {
+    display: none;
+  }
+
+  .search-dialog {
+    width: min(720px, 100%);
+    max-height: 82vh;
+    overflow-y: auto;
+    background-color: var(--color-paper-elevated);
+    border-radius: var(--radius-md);
+    border-top: 3px solid var(--color-midnight);
+    box-shadow: var(--shadow-elevated);
+    padding: 20px 24px;
+  }
+
+  .search-dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .search-close {
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 0.8rem;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+</style>

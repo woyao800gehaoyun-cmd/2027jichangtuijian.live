@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import SectionArchive from '@components/SectionArchive.astro';
+
+const all = await getCollection('articles');
+const articles = all.filter((a) => a.data.topic === '客户端教程');
+---
+
+<SectionArchive
+  title="全平台机场客户端使用教程"
+  seoTitle="Clash、Shadowrocket小火箭、v2rayN与Hiddify使用教程｜2026–2027 机场推荐"
+  description="覆盖 Windows、macOS、iOS 与 Android 主流代理客户端的订阅导入、分流规则与日常维护教程。"
+  eyebrow="CLIENT TUTORIALS"
+  canonicalPath="/guides/"
+  sectionName="使用教程"
+  articles={articles}
+/>

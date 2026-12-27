@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import SectionArchive from '@components/SectionArchive.astro';
+
+const all = await getCollection('articles');
+const articles = all.filter((a) =>
+  ['深度评测', '年度排行榜', '消费决策与风险'].includes(a.data.topic)
+);
+---
+
+<SectionArchive
+  title="深度评测与品牌观察"
+  seoTitle="机场深度评测与品牌观察｜2026–2027 机场推荐"
+  description="汇总机场评测方法论、品牌对比指标、不透明套餐识别与消费决策指南。"
+  eyebrow="IN-DEPTH REVIEWS"
+  canonicalPath="/reviews/"
+  sectionName="深度评测"
+  articles={articles}
+/>

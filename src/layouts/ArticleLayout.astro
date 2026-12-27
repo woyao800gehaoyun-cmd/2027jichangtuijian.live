@@ -1,0 +1,438 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import type { BreadcrumbItem, FAQItem } from '@components/SEOHead.astro';
+
+export interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+export interface RelatedArticle {
+  slug: string;
+  title: string;
+  topic: string;
+  description: string;
+}
+
+export interface Props {
+  title: string;
+  seoTitle?: string;
+  description: string;
+  h1: string;
+  topic: string;
+  tier: string;
+  publishedAt: string;
+  updatedAt: string;
+  verifiedAt: string;
+  contentStatus: string;
+  verificationStatus: string;
+  author: string;
+  sources: string[];
+  parentPage: string;
+  headings: Heading[];
+  faqs: FAQItem[];
+  relatedArticles: RelatedArticle[];
+  canonicalPath: string;
+}
+
+const {
+  title,
+  seoTitle,
+  description,
+  h1,
+  topic,
+  tier,
+  publishedAt,
+  updatedAt,
+  verifiedAt,
+  contentStatus,
+  verificationStatus,
+  author,
+  sources,
+  parentPage,
+  headings,
+  faqs,
+  relatedArticles,
+  canonicalPath,
+} = Astro.props;
+
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+
+const breadcrumbs: BreadcrumbItem[] = [
+  { name: '首页', url: '/' },
+  { name: topic, url: parentPage },
+  { name: title, url: canonicalPath },
+];
+
+const verifyLabel =
+  verificationStatus === 'VERIFIED'
+    ? '资料已核查'
+    : verificationStatus === 'PARTIAL'
+      ? '部分待核实'
+      : '待核实';
+const verifyClass =
+  verificationStatus === 'VERIFIED' ? 'badge-verified' : 'badge-pending';
+---
+
+<BaseLayout
+  title={seoTitle || `${title}｜2026–2027 机场推荐`}
+  description={description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  publishedTime={publishedAt}
+  modifiedTime={updatedAt}
+  breadcrumbs={breadcrumbs}
+  faqs={faqs}
+  isArticle={true}
+  articleSection={topic}
+>
+  <article class="article-shell" data-pagefind-body>
+    <header class="article-header">
+      <div class="container">
+        <Breadcrumb items={breadcrumbs} />
+        <div class="article-meta-top">
+          <span class="badge badge-glacier">{topic}</span>
+          <span class="badge badge-dark">{tier} 级专题</span>
+          <span class={`badge ${verifyClass}`}>{verifyLabel}</span>
+          <span class="status-note">发布状态：{contentStatus}</span>
+        </div>
+        <h1 class="article-h1">{h1}</h1>
+        <p class="article-lead">{description}</p>
+        <div class="article-byline">
+          <span>审核与编辑：{author}</span>
+          <span>发布：{publishedAt}</span>
+          <span>更新：{updatedAt}</span>
+          <span>资料核查：{verifiedAt}</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="container article-grid">
+      <div class="article-main">
+        {tocHeadings.length > 0 && (
+          <details class="mobile-toc">
+            <summary>文章目录（共 {tocHeadings.length} 节）</summary>
+            <ul>
+              {tocHeadings.map((h) => (
+                <li class={`toc-depth-${h.depth}`}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
+        <div class="prose">
+          <slot />
+        </div>
+
+        {faqs.length > 0 && (
+          <section class="article-faq" aria-labelledby="faq-heading">
+            <h2 id="faq-heading">常见问题（FAQ）</h2>
+            <div class="faq-list">
+              {faqs.map((faq) => (
+                <details class="faq-item" open>
+                  <summary>{faq.question}</summary>
+                  <p>{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section class="article-sources" aria-labelledby="sources-heading">
+          <h2 id="sources-heading">资料来源与编辑说明</h2>
+          <ul>
+            {sources.map((src) => (
+              <li>{src}</li>
+            ))}
+          </ul>
+          <p class="disclaimer-line">
+            编辑部提示：本文坚持事实可核查原则，不编造测速、价格或优惠码。如遇服务商调整条款，请以官网最新公示为准。
+          </p>
+        </section>
+
+        {relatedArticles.length > 0 && (
+          <section class="related-section" aria-labelledby="related-heading">
+            <h2 id="related-heading">相关延伸阅读</h2>
+            <div class="related-grid">
+              {relatedArticles.map((item) => (
+                <a href={`/articles/${item.slug}/`} class="related-card">
+                  <span class="related-topic">{item.topic}</span>
+                  <strong>{item.title}</strong>
+                  <p>{item.description}</p>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      <aside class="article-sidebar" aria-label="文章侧栏">
+        {tocHeadings.length > 0 && (
+          <div class="sidebar-box toc-box">
+            <div class="sidebar-title">本文目录</div>
+            <ul class="toc-list">
+              {tocHeadings.map((h) => (
+                <li class={`toc-depth-${h.depth}`}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div class="sidebar-box">
+          <div class="sidebar-title">2027 推荐榜 Top 5</div>
+          <ul class="sidebar-links">
+            <li><a href="/brands/guangnianti/">#1 光年梯（码 GNT80）</a></li>
+            <li><a href="/brands/jilianyun/">#2 极连云（码 JLY888）</a></li>
+            <li><a href="/brands/kuaili/">#3 快狸（码 kl888）</a></li>
+            <li><a href="/brands/bianyuan/">#4 边缘节点（码 xk808）</a></li>
+            <li><a href="/brands/sujie/">#5 速界（码 sujie888）</a></li>
+          </ul>
+        </div>
+
+        <div class="sidebar-box">
+          <div class="sidebar-title">快速工具入口</div>
+          <ul class="sidebar-links">
+            <li><a href="/tools/#cost-calc">机场套餐月均成本计算器</a></li>
+            <li><a href="/tools/#traffic-calc">月度流量需求估算器</a></li>
+            <li><a href="/compare/">多品牌套餐横向对比</a></li>
+            <li><a href="/ranking/2027/">返回 2027 机场排行榜</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-header {
+    padding: 44px 0 36px;
+    border-bottom: 1px solid var(--color-border);
+    background: linear-gradient(180deg, var(--color-paper-elevated) 0%, var(--color-paper) 100%);
+  }
+
+  .article-meta-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .status-note {
+    font-size: 0.78rem;
+    color: var(--color-muted);
+  }
+
+  .article-h1 {
+    font-size: clamp(1.75rem, 3.3vw, 2.55rem);
+    max-width: 900px;
+    margin-bottom: 16px;
+  }
+
+  .article-lead {
+    font-size: 1.08rem;
+    color: var(--color-deep-sea);
+    max-width: 780px;
+    line-height: 1.75;
+    margin-bottom: 20px;
+  }
+
+  .article-byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    font-size: 0.84rem;
+    color: var(--color-muted);
+  }
+
+  .article-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 310px;
+    gap: 44px;
+    padding-top: 40px;
+    align-items: start;
+  }
+  .article-main .prose {
+    max-width: none;
+  }
+
+  .mobile-toc {
+    display: none;
+    margin-bottom: 28px;
+    padding: 14px 18px;
+    background: var(--color-paper-elevated);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+  }
+
+  .mobile-toc summary {
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--color-midnight);
+  }
+
+  .mobile-toc ul {
+    list-style: none;
+    padding: 12px 0 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+    font-size: 0.88rem;
+  }
+
+  .article-sidebar {
+    position: sticky;
+    top: 90px;
+    display: grid;
+    gap: 20px;
+  }
+
+  .sidebar-box {
+    padding: 20px;
+    background: var(--color-paper-elevated);
+    border-top: 2px solid var(--color-midnight);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .sidebar-title {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 0.96rem;
+    color: var(--color-midnight);
+    margin-bottom: 12px;
+  }
+
+  .toc-list,
+  .sidebar-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+    font-size: 0.86rem;
+  }
+
+  .toc-depth-3 {
+    padding-left: 14px;
+    font-size: 0.82rem;
+  }
+
+  .toc-list a,
+  .sidebar-links a {
+    color: var(--color-ink);
+  }
+
+  .toc-list a:hover,
+  .sidebar-links a:hover {
+    color: var(--color-gold-dark);
+  }
+
+  .article-faq,
+  .article-sources,
+  .related-section {
+    max-width: var(--reading-max);
+    margin-top: 48px;
+    padding-top: 32px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .faq-list {
+    display: grid;
+    gap: 12px;
+  }
+
+  .faq-item {
+    background: var(--color-paper-elevated);
+    border: 1px solid var(--color-border);
+    padding: 14px 18px;
+  }
+
+  .faq-item summary {
+    font-weight: 600;
+    color: var(--color-midnight);
+    cursor: pointer;
+  }
+
+  .faq-item p {
+    margin: 10px 0 0;
+    font-size: 0.94rem;
+    color: var(--color-ink);
+  }
+
+  .article-sources ul {
+    padding-left: 1.2em;
+    font-size: 0.9rem;
+    color: var(--color-muted);
+  }
+
+  .disclaimer-line {
+    font-size: 0.84rem;
+    color: var(--color-muted);
+    margin-top: 12px;
+    margin-bottom: 0;
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .related-card {
+    display: flex;
+    flex-direction: column;
+    padding: 18px;
+    background: var(--color-paper-elevated);
+    border-top: 2px solid var(--color-deep-sea);
+    color: var(--color-ink);
+  }
+
+  .related-card:hover {
+    background: var(--color-glacier-soft);
+  }
+
+  .related-topic {
+    font-size: 0.74rem;
+    color: var(--color-gold-dark);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .related-card strong {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    color: var(--color-midnight);
+    margin-bottom: 6px;
+  }
+
+  .related-card p {
+    font-size: 0.84rem;
+    color: var(--color-muted);
+    margin: 0;
+    line-height: 1.55;
+  }
+
+  @media (max-width: 1024px) {
+    .article-grid {
+      grid-template-columns: 1fr;
+    }
+    .article-sidebar {
+      display: none;
+    }
+    .mobile-toc {
+      display: block;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .related-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
