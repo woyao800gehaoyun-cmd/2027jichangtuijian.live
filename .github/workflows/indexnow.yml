@@ -1,0 +1,36 @@
+name: IndexNow Submit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/content/**'
+      - 'src/data/brands.ts'
+      - 'src/pages/**'
+
+jobs:
+  submit-indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static site to get verified sitemap URLs
+        run: npm run build
+
+      - name: Wait for Cloudflare Pages propagation
+        if: github.event_name == 'push'
+        run: sleep 90
+
+      - name: Submit verified URLs to IndexNow (Bing / Yandex)
+        run: node scripts/indexnow-submit.mjs --live
